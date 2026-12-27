@@ -603,9 +603,71 @@
     transform: translateY(-50%) translateX(-8%);
     pointer-events: none;
   }
+  .radio-hide {
+    position: absolute;
+    top: 1.4cqh;
+    right: 1.1cqw;
+    width: clamp(16px, 7.2cqh, 26px);
+    height: clamp(16px, 7.2cqh, 26px);
+    border-radius: 50%;
+    appearance: none;
+    border: 1px solid rgba(232, 184, 72, .8);
+    background: rgba(6, 9, 14, .7);
+    color: var(--cream);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(9px, 4.4cqh, 16px);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 .08em;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .radio-hide:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  /* Larger invisible tap area around the small × so it is easy to press on a phone. */
+  .radio-hide::after {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    border-radius: 50%;
+  }
+  .radio-lyrics {
+    display: flex;
+    flex-direction: column;
+    gap: .4cqh;
+    margin-top: .4cqh;
+    padding-top: 1.8cqh;
+    border-top: 1px solid rgba(232, 184, 72, .35);
+    min-width: 0;
+  }
+  .radio-lyrics .lbl {
+    color: var(--gold);
+    font-weight: 650;
+    letter-spacing: .1em;
+    font-size: clamp(7px, 3.3cqh, 12px);
+    line-height: 1.05;
+  }
+  .radio-lyrics .line {
+    color: var(--cream);
+    font-weight: 700;
+    font-size: clamp(10px, 5.8cqh, 23px);
+    line-height: 1.15;
+    min-height: 2.3em;
+    display: flex;
+    align-items: center;
+    text-shadow: 0 1px 0 #000, 0 0 8px rgba(0,0,0,.6);
+    overflow-wrap: anywhere;
+    transition: color .2s ease;
+  }
+  .radio-lyrics .line.placeholder {
+    color: rgba(255, 246, 223, .62);
+    font-weight: 600;
+  }
   .radio-badge {
     align-self: flex-start;
-    max-width: 100%;
+    max-width: calc(100% - clamp(18px, 8cqh, 30px));
     display: flex;
     align-items: center;
     gap: .45em;
@@ -871,6 +933,7 @@
               </div>
               <div class="radio" id="radio" aria-hidden="true">
                 <div class="radio-panel" id="radioBar">
+                  <button class="radio-hide" type="button" id="radioHide" aria-label="Hide controls" title="Hide controls">×</button>
                   <div class="radio-badge"><span class="dot" aria-hidden="true"></span><span class="ch">CH 02</span><b>RADIO</b><span id="onairLabel">ON AIR</span></div>
                   <div class="radio-now">
                     <button class="play" type="button" id="musicPlay" aria-label="Pause">❚❚</button>
@@ -880,6 +943,10 @@
                     <div class="bar"><div class="played" id="musicPlayed"></div><div class="knob" id="musicKnob"></div></div>
                   </div>
                   <div class="times"><span id="musicCur">0:00</span><span id="musicDur">0:00</span></div>
+                  <div class="radio-lyrics" id="radioLyrics">
+                    <span class="lbl">LYRICS</span>
+                    <div class="line placeholder" id="lyricLine" aria-live="off">All the Stoned Things</div>
+                  </div>
                 </div>
                 <button class="radio-show" type="button" id="radioShow">Controls</button>
               </div>
@@ -941,7 +1008,97 @@
     const musicDur = document.getElementById("musicDur");
     const onairLabel = document.getElementById("onairLabel");
     const radioShow = document.getElementById("radioShow");
-    let radioIdleTimer = 0;
+    const radioHide = document.getElementById("radioHide");
+    const lyricLine = document.getElementById("lyricLine");
+    // Line timings taken from the lyric timeline burned into the music video
+    // (about 0.2 to 0.9 s ahead of subs.srt). Section labels and stage directions are left out;
+    // the two sung ad-libs shown in the video are kept.
+    const LYRICS = [
+      [16.45, 18.20, "All the stoned things"],
+      [18.20, 19.85, "Glossy gum kings"],
+      [19.85, 22.75, "Block four twenty where the green smoke rings"],
+      [22.75, 25.80, "Four twenty squares glowing in the dark"],
+      [25.80, 28.66, "Mtn Dank rolling through the skatepark"],
+      [28.66, 31.70, "Red blue three-D glasses on his face"],
+      [31.70, 34.36, "Green hoodie on, never losing pace"],
+      [34.36, 38.10, "Hit the Grave Mint right before it blows"],
+      [38.10, 41.05, "Solana Deads rolling up in rows"],
+      [41.05, 43.86, "Say it ain't so, I will not go"],
+      [43.86, 47.00, "Turn the lights off, watch the Chiclets glow"],
+      [47.00, 48.28, "(Yeah, watch 'em glow!)"],
+      [48.28, 53.05, "Na-na, na-na, na-na, na-na, na-na"],
+      [53.05, 56.10, "Block four twenty, yeah we're flying higher"],
+      [56.10, 59.04, "Na-na, na-na, na-na, na-na, na-na"],
+      [59.04, 62.50, "Grave Mint, Grave Market setting fire"],
+      [62.50, 65.60, "Stacking up the Deads while the skate wheels spin"],
+      [65.60, 69.05, "Hit the Grave Draw just to win again"],
+      [69.05, 71.60, "Always, I know"],
+      [71.60, 73.57, "You'll be at Block four twenty"],
+      [73.57, 78.30, "Holding all the stoned things!"],
+      [78.30, 80.19, "OG Kush King screaming at the crew"],
+      [80.19, 82.12, "\"Who stole my scepter?\" — bro it's right on you"],
+      [82.12, 83.74, "Munchies Monster fighting with the microwave"],
+      [83.74, 85.36, "Hotbox Ghost floating out the cave"],
+      [85.36, 86.90, "Tinfoil Hat yelling at the sky"],
+      [86.90, 88.52, "Swears sugar-free mints are a satellite spy"],
+      [88.52, 89.94, "Couch Lock melted to the living room floor"],
+      [89.94, 91.86, "While Grave Keeper opens up the crypt front door"],
+      [91.86, 95.12, "Say it ain't so, I will not go"],
+      [95.12, 98.60, "Turn the lights off, watch the Chiclets glow"],
+      [98.60, 99.50, "(Let's go!)"],
+      [99.50, 102.57, "Na-na, na-na, na-na, na-na, na-na"],
+      [102.57, 105.58, "Block four twenty, yeah we're flying higher"],
+      [105.58, 108.60, "Na-na, na-na, na-na, na-na, na-na"],
+      [108.60, 112.04, "Grave Mint, Grave Market setting fire"],
+      [112.04, 115.15, "Stacking up the Deads while the skate wheels spin"],
+      [115.15, 118.70, "Hit the Grave Draw just to win again"],
+      [118.70, 121.16, "Always, I know"],
+      [121.16, 123.16, "You'll be at Block four twenty"],
+      [123.16, 127.60, "Holding all the stoned things!"],
+      [127.60, 130.36, "Sugar-Crystal, Holographic shine"],
+      [130.36, 133.80, "Solana Deads running down the line"],
+      [133.80, 137.16, "From Grave Market sweeps to the Grave Draw drop"],
+      [137.16, 139.90, "Diamond Chiclet sitting right on top"],
+      [139.90, 143.70, "Keep your wallet ready, keep the lighter lit"],
+      [143.70, 147.30, "Block four twenty never gonna quit!"],
+      [147.30, 150.74, "Na-na, na-na, na-na, na-na, na-na"],
+      [150.74, 153.70, "Block four twenty, yeah we're flying higher"],
+      [153.70, 156.57, "Na-na, na-na, na-na, na-na, na-na"],
+      [156.57, 159.90, "Grave Mint, Grave Market setting fire"],
+      [159.90, 163.35, "Stacking up the Deads while the skate wheels spin"],
+      [163.35, 166.50, "Grave Keeper letting all the Chiclets in"],
+      [166.50, 169.14, "Always, I know"],
+      [169.14, 171.20, "You'll be at Block four twenty"],
+      [171.20, 174.70, "Holding all the stoned things!"],
+      [174.70, 178.60, "All the stoned things! (Na-na-na-na-na)"],
+      [178.60, 182.50, "Block four twenty! (Na-na-na-na-na)"],
+      [182.50, 188.60, "Grave Mint, Solana Deads, yeah!"]
+    ];
+    const LYRIC_PLACEHOLDER = "All the Stoned Things";
+    function lyricAt(t) {
+      for (let i = 0; i < LYRICS.length; i++) {
+        if (t >= LYRICS[i][0] && t < LYRICS[i][1]) return LYRICS[i][2];
+      }
+      return null;
+    }
+    function syncLyrics() {
+      const text = lyricAt(musicVid.currentTime || 0);
+      const shown = text === null ? LYRIC_PLACEHOLDER : text;
+      if (lyricLine.textContent !== shown) lyricLine.textContent = shown;
+      lyricLine.classList.toggle("placeholder", text === null);
+    }
+    let lyricRAF = 0;
+    function lyricTick() {
+      syncLyrics();
+      lyricRAF = (channel === 2 && on && !musicVid.paused) ? requestAnimationFrame(lyricTick) : 0;
+    }
+    function startLyricTick() {
+      if (!lyricRAF) lyricRAF = requestAnimationFrame(lyricTick);
+    }
+    let radioDismissed = false;
+    function applyRadioVisibility() {
+      radio.classList.toggle("idle", radioDismissed);
+    }
     const bug = document.getElementById("bug");
     const volBox = document.getElementById("vol");
     const volFill = document.getElementById("volFill");
@@ -1135,7 +1292,8 @@
       radio.classList.remove("show", "idle");
       radio.setAttribute("aria-hidden", "true");
       screen.classList.remove("music-on");
-      clearTimeout(radioIdleTimer);
+      if (lyricRAF) cancelAnimationFrame(lyricRAF);
+      lyricRAF = 0;
     }
 
     function showChannel(n, fromMenu) {
@@ -1152,8 +1310,10 @@
         radio.classList.add("show");
         radio.setAttribute("aria-hidden", "false");
         screen.classList.add("music-on");
+        radioDismissed = false;
+        applyRadioVisibility();
         syncMusicUI();
-        revealRadioControls();
+        startLyricTick();
       } else if (n === 3) {
         startSnow();
         nochan.classList.add("show");
@@ -1249,25 +1409,28 @@
 
 
 
+    // The panel no longer hides on its own. Only the small × dismisses it,
+    // and the Controls button brings it back. It stays as the viewer left it
+    // through play, pause and scrubbing, and shows again when Channel 2 opens.
     function revealRadioControls() {
       if (!on || channel !== 2) return;
-      radio.classList.remove("idle");
-      clearTimeout(radioIdleTimer);
-      radioIdleTimer = setTimeout(() => {
-        if (scrubbing || channel !== 2 || !on) return;
-        radio.classList.add("idle");
-      }, 4200);
+      radioDismissed = false;
+      applyRadioVisibility();
+    }
+    function dismissRadioControls() {
+      if (!on || channel !== 2) return;
+      radioDismissed = true;
+      applyRadioVisibility();
     }
     radioShow.addEventListener("click", (e) => {
       e.stopPropagation();
       revealRadioControls();
     });
-    radio.addEventListener("pointerdown", () => revealRadioControls());
-    screen.addEventListener("pointerdown", (e) => {
-      if (!on || channel !== 2) return;
-      if (e.target.closest && (e.target.closest(".menu") || e.target.closest("#soundBtn"))) return;
-      if (radio.classList.contains("idle")) revealRadioControls();
+    radioHide.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dismissRadioControls();
     });
+    radioHide.addEventListener("pointerdown", (e) => e.stopPropagation());
 
     let scrubbing = false;
     function fmtTime(t) {
@@ -1290,6 +1453,7 @@
       musicPlay.setAttribute("aria-label", paused ? "Play" : "Pause");
       radio.classList.toggle("paused", paused);
       onairLabel.textContent = paused ? "PAUSED" : "ON AIR";
+      syncLyrics();
     }
     function toggleMusicPlay() {
       if (!on || channel !== 2) return;
@@ -1313,7 +1477,6 @@
     musicSeek.addEventListener("pointerdown", (e) => {
       if (!on || channel !== 2) return;
       scrubbing = true;
-      revealRadioControls();
       musicSeek.setPointerCapture(e.pointerId);
       seekFromEvent(e);
       e.preventDefault();
@@ -1326,7 +1489,6 @@
       if (!scrubbing) return;
       scrubbing = false;
       try { musicSeek.releasePointerCapture(e.pointerId); } catch (err) {}
-      revealRadioControls();
     }
     musicSeek.addEventListener("pointerup", endScrub);
     musicSeek.addEventListener("pointercancel", endScrub);
@@ -1348,6 +1510,10 @@
     musicVid.addEventListener("loadedmetadata", syncMusicUI);
     musicVid.addEventListener("play", syncMusicUI);
     musicVid.addEventListener("pause", syncMusicUI);
+    musicVid.addEventListener("seeked", syncMusicUI);
+    musicVid.addEventListener("seeking", syncMusicUI);
+    musicVid.addEventListener("play", startLyricTick);
+    musicVid.addEventListener("playing", startLyricTick);
 
     power.addEventListener("click", () => {
       if (on) turnOff();
