@@ -571,7 +571,7 @@
   }
 
 
-  /* Channel 2 radio: full-bleed picture, slim controls along the bottom. */
+  /* Channel 2 radio: controls stacked on the left, sharp video on the right. */
   .radio {
     position: absolute;
     inset: 0;
@@ -580,24 +580,44 @@
     pointer-events: none;
   }
   .radio.show { display: block; }
-  .radio-badge {
+  .radio-panel {
     position: absolute;
-    top: 3.2cqh;
-    left: 2.4cqw;
-    max-width: 30cqw;
+    left: 2.2cqw;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 58cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3.2cqh;
+    padding: 4.2cqh 2.4cqw 3.6cqh;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(10, 14, 12, .66), rgba(6, 8, 12, .76));
+    border: 1px solid rgba(232, 184, 72, .78);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 4px 14px rgba(0,0,0,.32);
+    pointer-events: auto;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .radio.idle .radio-panel {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-8%);
+    pointer-events: none;
+  }
+  .radio-badge {
+    align-self: flex-start;
+    max-width: 100%;
     display: flex;
     align-items: center;
     gap: .45em;
-    padding: .55cqh 1.3cqw;
+    padding: .7cqh 1.5cqw;
     border-radius: 999px;
-    background: rgba(6, 9, 14, .62);
+    background: rgba(6, 9, 14, .55);
     border: 1px solid rgba(232, 184, 72, .75);
     color: var(--cream);
-    font-size: clamp(8px, 3.6cqh, 14px);
+    font-size: clamp(8px, 4.1cqh, 15px);
     font-weight: 700;
     letter-spacing: .04em;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,.35);
   }
   .radio-badge b { color: var(--gold); font-weight: 700; }
   .radio-badge .ch { color: var(--lime); }
@@ -615,45 +635,22 @@
     0%, 100% { opacity: 1; }
     50% { opacity: .35; }
   }
-  .radio-bar {
-    position: absolute;
-    bottom: 2.4cqh;
-    width: 30.2cqw;
-    min-height: clamp(34px, 22cqh, 72px);
+  .radio-now {
     display: flex;
     align-items: center;
-    gap: 1cqw;
-    padding: 1.1cqh 1.1cqw;
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(10, 14, 12, .62), rgba(6, 8, 12, .72));
-    border: 1px solid rgba(232, 184, 72, .75);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.28);
-    pointer-events: auto;
-    transition: opacity .35s ease, transform .35s ease;
-  }
-  .radio-bar.left { left: 1.8cqw; }
-  .radio-bar.right {
-    right: 1.8cqw;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: .3cqh;
-  }
-  .radio.idle .radio-bar {
-    opacity: 0;
-    transform: translateY(30%);
-    pointer-events: none;
+    gap: 1.6cqw;
+    min-width: 0;
   }
   .radio .play {
     appearance: none;
     flex: none;
-    width: clamp(24px, 12.5cqh, 42px);
-    height: clamp(24px, 12.5cqh, 42px);
+    width: clamp(26px, 15cqh, 52px);
+    height: clamp(26px, 15cqh, 52px);
     border-radius: 50%;
     border: 2px solid #3a2a08;
     background: radial-gradient(circle at 35% 30%, #f6e2a4, #e8b848 55%, #b8861e);
     color: #2a2110;
-    font-size: clamp(11px, 5.6cqh, 20px);
+    font-size: clamp(12px, 6.4cqh, 24px);
     font-weight: 700;
     line-height: 1;
     display: flex;
@@ -666,26 +663,31 @@
     font-family: inherit;
   }
   .radio .play:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  .radio .meta {
+  .radio .song {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: .2cqh;
-  }
-  .radio .song {
+    gap: .35cqh;
     color: var(--cream);
     font-weight: 700;
-    font-size: clamp(8px, 4.2cqh, 15px);
     line-height: 1.05;
-    white-space: normal;
     text-shadow: 0 1px 0 #000;
   }
-  .radio .song span { color: var(--gold); font-weight: 650; margin-right: .45em; letter-spacing: .08em; font-size: .82em; }
+  .radio .song span {
+    color: var(--gold);
+    font-weight: 650;
+    letter-spacing: .1em;
+    font-size: clamp(7px, 3.3cqh, 12px);
+  }
+  .radio .song .title {
+    font-weight: 700;
+    font-size: clamp(10px, 6.2cqh, 24px);
+    white-space: nowrap;
+  }
   .radio .seek {
     width: 100%;
-    height: clamp(14px, 5.2cqh, 20px);
+    height: clamp(16px, 6cqh, 24px);
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -694,7 +696,7 @@
   .radio .seek .bar {
     position: relative;
     width: 100%;
-    height: clamp(6px, 2.6cqh, 9px);
+    height: clamp(6px, 2.8cqh, 10px);
     border-radius: 99px;
     background: rgba(255,255,255,.42);
     box-shadow: inset 0 0 0 1px rgba(232,184,72,.4);
@@ -710,8 +712,8 @@
     position: absolute;
     top: 50%;
     left: 0%;
-    width: clamp(9px, 3.8cqh, 14px);
-    height: clamp(9px, 3.8cqh, 14px);
+    width: clamp(10px, 4.2cqh, 16px);
+    height: clamp(10px, 4.2cqh, 16px);
     border-radius: 50%;
     background: #fff6df;
     border: 2px solid #e8b848;
@@ -719,22 +721,21 @@
     box-shadow: 0 1px 3px rgba(0,0,0,.5);
   }
   .radio .times {
-    flex: none;
     display: flex;
-    flex-direction: row;
     justify-content: space-between;
     align-items: baseline;
     color: #f4f7ef;
-    font-size: clamp(8px, 3.4cqh, 13px);
+    font-size: clamp(8px, 3.8cqh, 14px);
     font-weight: 650;
     line-height: 1.15;
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 0 #000;
+    margin-top: -1.6cqh;
   }
   .radio-show {
     position: absolute;
-    right: 2.2cqw;
-    bottom: 3cqh;
+    left: 2.4cqw;
+    bottom: 3.2cqh;
     display: none;
     pointer-events: auto;
     appearance: none;
@@ -750,8 +751,8 @@
   }
   .radio.idle .radio-show { display: block; }
   .screen.music-on .sound {
-    right: 2.4cqw;
-    left: auto;
+    left: 2.4cqw;
+    right: auto;
     top: 3cqh;
     bottom: auto;
     font-size: clamp(8px, 3.4cqh, 13px);
@@ -759,12 +760,12 @@
   }
   .screen.music-on .bug { display: none; }
   .screen.music-on .vol {
-    left: auto;
-    right: 2.4cqw;
+    left: 2.4cqw;
+    right: auto;
     top: 12cqh;
     bottom: auto;
     transform: none;
-    width: min(28%, 180px);
+    width: min(42%, 220px);
   }
 
   .hint {
@@ -869,12 +870,12 @@
                 </div>
               </div>
               <div class="radio" id="radio" aria-hidden="true">
-                <div class="radio-badge"><span class="dot" aria-hidden="true"></span><span class="ch">CH 02</span><b>RADIO</b><span id="onairLabel">ON AIR</span></div>
-                <div class="radio-bar left" id="radioBar">
-                  <button class="play" type="button" id="musicPlay" aria-label="Pause">❚❚</button>
-                  <div class="song"><span>NOW PLAYING</span>All the Stoned Things</div>
-                </div>
-                <div class="radio-bar right" id="radioBarRight">
+                <div class="radio-panel" id="radioBar">
+                  <div class="radio-badge"><span class="dot" aria-hidden="true"></span><span class="ch">CH 02</span><b>RADIO</b><span id="onairLabel">ON AIR</span></div>
+                  <div class="radio-now">
+                    <button class="play" type="button" id="musicPlay" aria-label="Pause">❚❚</button>
+                    <div class="song"><span>NOW PLAYING</span><b class="title">All the Stoned Things</b></div>
+                  </div>
                   <div class="seek" id="musicSeek" role="slider" tabindex="0" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                     <div class="bar"><div class="played" id="musicPlayed"></div><div class="knob" id="musicKnob"></div></div>
                   </div>
@@ -1077,10 +1078,11 @@
         ctx.drawImage(blurCanvas, 0, 0, bw, bh, 0, 0, W, H);
         ctx.fillStyle = "rgba(5, 6, 10, 0.32)";
         ctx.fillRect(0, 0, W, H);
-        // Sharp vertical picture, original proportions, full height, centered.
+        // Sharp vertical picture, original proportions, full height, on the right.
         const fit = Math.min(W / vw, H / vh);
         const dw = vw * fit, dh = vh * fit;
-        const dx = (W - dw) / 2, dy = (H - dh) / 2;
+        const inset = Math.max(4, W * 0.028);
+        const dx = W - dw - inset, dy = (H - dh) / 2;
         ctx.save();
         ctx.shadowColor = "rgba(0,0,0,0.55)";
         ctx.shadowBlur = Math.round(H * 0.04);
