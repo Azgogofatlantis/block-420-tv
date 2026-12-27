@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>Block 420 TV</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='14' width='56' height='40' rx='8' fill='%232a2420'/><rect x='12' y='20' width='40' height='26' rx='4' fill='%23050608'/></svg>">
+<style>
+  @font-face {
+    font-family: Fredoka;
+    src: url("fonts/Fredoka.ttf") format("truetype");
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  /* Bezel color lives here. Change these four values to recolor the cabinet. */
+  :root {
+    --bezel: #2a2420;
+    --bezel-hi: #4a4038;
+    --bezel-lo: #14110f;
+    --bezel-edge: #6b5a48;
+    --gold: #e8b848;
+    --lime: #b6f23a;
+    --cream: #fff6df;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #07090f; }
+  body {
+    min-height: 100dvh;
+    font-family: Fredoka, Nunito, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse at 50% 0%, #1a2438 0%, #07090f 55%),
+      #07090f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: 100%;
+    padding: max(10px, env(safe-area-inset-top)) 12px 0;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(22px, 4.6vw, 34px);
+    letter-spacing: 0.02em;
+    font-weight: 650;
+  }
+  .sub {
+    margin: 2px 0 0;
+    color: #c9d0dc;
+    font-size: clamp(13px, 2.4vw, 17px);
+    font-weight: 500;
+  }
+
+  /* Design size of the set, scaled as one piece so it fits the phone. */
+  .fit {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .stage {
+    position: relative;
+    width: 720px;
+    height: 560px;
+    flex: none;
+    transform-origin: top center;
+  }
+
+  .antenna {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 280px;
+    height: 150px;
+    transform: translateX(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .rod {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    width: 8px;
+    height: 128px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #8d8f96, #f2f3f6 45%, #9aa0a8 70%, #5e636b);
+    transform-origin: bottom center;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .rod.left { transform: translateX(-50%) rotate(-32deg); }
+  .rod.right { transform: translateX(-50%) rotate(32deg); }
+  .tip {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #c5c8d0 45%, #6d727c);
+  }
+  .abase {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 54px;
+    height: 28px;
+    margin-left: -27px;
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(#5a5048, #2a2420);
+    border: 2px solid #1a1613;
+  }
+
+  .tv {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 118px;
+    width: 680px;
+    transform: translateX(-50%);
+  }
+  .cabinet {
+    position: relative;
+    background: linear-gradient(180deg, var(--bezel-hi), var(--bezel) 28%, var(--bezel-lo));
+    border-radius: 28px;
+    padding: 34px 86px 46px 86px;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.18),
+      inset 0 -8px 16px rgba(0,0,0,.45),
+      0 18px 30px rgba(0,0,0,.45);
+    border: 3px solid var(--bezel-edge);
+  }
+  .screen-well {
+    position: relative;
+    border-radius: 18px;
+    padding: 10px;
+    background: #0b0c0e;
+    box-shadow:
+      inset 0 0 0 3px #0a0a0a,
+      inset 0 8px 18px rgba(0,0,0,.8),
+      0 1px 0 rgba(255,255,255,.12);
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #050608;
+    container-type: size;
+  }
+  .screen.is-off {
+    background: radial-gradient(ellipse at 50% 40%, #1a1d22 0%, #07080a 70%);
+  }
+  .screen.is-off::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255,255,255,.08), transparent 36%, transparent 70%, rgba(255,255,255,.03));
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  video, canvas.snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #000;
+  }
+  video { object-fit: cover; opacity: 0; }
+  video.contain { object-fit: contain; }
+  video.show { opacity: 1; }
+  canvas.snow { opacity: 0; image-rendering: pixelated; }
+  canvas.snow.show { opacity: 1; }
+
+  .scan, .glass, .crt {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+  .scan {
+    z-index: 4;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,.035) 0px,
+      rgba(255,255,255,.035) 1px,
+      transparent 2px,
+      transparent 4px
+    );
+    mix-blend-mode: overlay;
+    opacity: 0;
+  }
+  .screen.is-on .scan { opacity: 1; }
+  .glass {
+    z-index: 7;
+    background: linear-gradient(120deg, rgba(255,255,255,.16), transparent 28%);
+  }
+  .crt {
+    z-index: 8;
+    background: #f4fbff;
+    opacity: 0;
+    transform: scale(1, 0.012);
+  }
+  .screen.powering .crt { animation: crt-on .55s ease-out forwards; }
+  .screen.powering-off .crt { animation: crt-off .42s ease-in forwards; }
+  @keyframes crt-on {
+    0% { opacity: 1; transform: scale(0.02, 0.012); }
+    35% { opacity: 1; transform: scale(1, 0.018); }
+    70% { opacity: .85; transform: scale(1, 1); }
+    100% { opacity: 0; transform: scale(1, 1); }
+  }
+  @keyframes crt-off {
+    0% { opacity: 0; transform: scale(1, 1); }
+    40% { opacity: .9; transform: scale(1, 1); }
+    75% { opacity: 1; transform: scale(1, 0.02); }
+    100% { opacity: 1; transform: scale(0.01, 0.012); }
+  }
+
+  /* side buttons */
+  .side {
+    position: absolute;
+    top: 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    z-index: 3;
+  }
+  .side.left { left: 12px; }
+  .side.right { right: 10px; }
+  .btn {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #1a1613;
+    background: radial-gradient(circle at 35% 30%, #d9c7a4, #8d7354 55%, #4e3d2c);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.45), 0 4px 0 #120f0d;
+    color: #2a2118;
+    font-family: Fredoka, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.02;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--lime);
+    outline-offset: 3px;
+  }
+  .btn:active, .btn.pressed {
+    transform: translateY(3px);
+    box-shadow: inset 0 3px 5px rgba(0,0,0,.35), 0 1px 0 #120f0d;
+  }
+  .btn.power {
+    width: 66px;
+    height: 66px;
+    background: radial-gradient(circle at 35% 30%, #ff8d7a, #d23b32 52%, #7d1c18);
+    color: #fff;
+    border-color: #4a100e;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.4), 0 4px 0 #3a0c0a, 0 0 12px rgba(255,70,50,.35);
+    font-size: 28px;
+  }
+  .btn.power:active, .btn.power.pressed {
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.4), 0 1px 0 #3a0c0a, 0 0 8px rgba(255,70,50,.3);
+  }
+  .btn.power.on {
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.4), 0 4px 0 #3a0c0a, 0 0 16px rgba(120,255,90,.7);
+  }
+  .btn.power.on:active, .btn.power.on.pressed {
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.4), 0 1px 0 #3a0c0a, 0 0 12px rgba(120,255,90,.55);
+  }
+  .knob-label {
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: #d8c7a6;
+    margin-top: -6px;
+    font-weight: 650;
+    pointer-events: none;
+  }
+  .brand {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    font-size: 14px;
+    letter-spacing: .16em;
+    color: #e8d7b0;
+    font-weight: 650;
+  }
+  .feet {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 70px;
+  }
+  .feet span {
+    width: 54px;
+    height: 16px;
+    background: linear-gradient(#3a322c, #1a1613);
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,.35);
+  }
+
+  /* menu */
+  .menu {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(.96);
+    width: min(78%, 340px);
+    padding: 3.2cqh 3cqw 2.6cqh;
+    border-radius: 14px;
+    background: rgba(6, 9, 14, .94);
+    border: 2px solid rgba(232, 184, 72, .85);
+    box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .menu.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .menu h2 {
+    margin: 0 0 1.6cqh;
+    text-align: center;
+    font-size: clamp(11px, 4.6cqh, 16px);
+    letter-spacing: .14em;
+    color: var(--gold);
+    font-weight: 650;
+  }
+  .opt {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 1.3cqh 0;
+    padding: 1.5cqh 2.2cqw;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255,255,255,.06);
+    font-family: inherit;
+    font-size: clamp(12px, 5.4cqh, 18px);
+    font-weight: 650;
+    color: #fff8ea;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .opt:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+  .opt:active, .opt.pressed { transform: translateY(1px); filter: brightness(1.15); }
+  .opt .n {
+    width: 1.35em;
+    height: 1.35em;
+    border-radius: 6px;
+    background: #1d2838;
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .82em;
+    flex: none;
+  }
+  .opt.sel {
+    background: rgba(182, 242, 58, .16);
+    outline: 1px solid rgba(182, 242, 58, .55);
+  }
+  .opt.offch { color: #d5dbe4; }
+  .opt small {
+    display: block;
+    font-size: .72em;
+    font-weight: 500;
+    color: #b7c0ce;
+  }
+
+  .bug {
+    background: rgba(6, 9, 14, .88);
+    position: absolute;
+    top: 3.2cqh;
+    left: 3cqw;
+    z-index: 5;
+    padding: .6cqh 1.8cqw;
+    border-radius: 999px;
+    background: rgba(6, 9, 14, .72);
+    border: 1px solid rgba(232, 184, 72, .7);
+    color: #fff6df;
+    font-size: clamp(10px, 4.2cqh, 15px);
+    font-weight: 650;
+    letter-spacing: .04em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .bug.show { opacity: 1; }
+
+  .vol {
+    position: absolute;
+    left: 50%;
+    bottom: 6cqh;
+    transform: translateX(-50%);
+    z-index: 6;
+    width: min(72%, 280px);
+    padding: 1.6cqh 2.4cqw 1.8cqh;
+    border-radius: 12px;
+    background: rgba(6, 9, 14, .86);
+    border: 1px solid rgba(232, 184, 72, .75);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+  .vol.show { opacity: 1; }
+  .vol .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: clamp(10px, 4.4cqh, 15px);
+    font-weight: 650;
+    color: var(--gold);
+    letter-spacing: .08em;
+    margin-bottom: 1cqh;
+  }
+  .track {
+    height: clamp(7px, 2.6cqh, 12px);
+    border-radius: 99px;
+    background: rgba(255,255,255,.14);
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #b6f23a, #e8b848);
+  }
+
+  .sound {
+    position: absolute;
+    right: 3cqw;
+    bottom: 4cqh;
+    z-index: 6;
+    appearance: none;
+    border: 1px solid rgba(232, 184, 72, .85);
+    background: rgba(6, 9, 14, .82);
+    color: #fff6df;
+    font-family: inherit;
+    font-weight: 650;
+    font-size: clamp(10px, 4.3cqh, 15px);
+    border-radius: 999px;
+    padding: 1.1cqh 2.4cqw;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: none;
+  }
+  .sound.show { display: block; }
+  .sound:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  .sound:active, .sound.pressed { transform: translateY(1px); }
+
+  .gamers {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.2cqh;
+    padding: 4cqh 5cqw;
+    background:
+      radial-gradient(ellipse at 50% 20%, #1c2a22 0%, #07090f 70%);
+    text-align: center;
+  }
+  .gamers.show { display: flex; }
+  .gamers h2 {
+    margin: 0;
+    font-size: clamp(14px, 8cqh, 28px);
+    color: var(--gold);
+    font-weight: 650;
+  }
+  .gamers p {
+    margin: -1cqh 0 0;
+    font-size: clamp(10px, 4.2cqh, 15px);
+    color: #d5dbe4;
+  }
+  .games {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqh;
+    width: min(86%, 420px);
+  }
+  .games a {
+    display: block;
+    text-decoration: none;
+    color: #14200a;
+    background: linear-gradient(#d8ff78, #b6f23a 55%, #86c41c);
+    border-radius: 999px;
+    padding: 1.5cqh 3cqw;
+    font-weight: 700;
+    font-size: clamp(11px, 5cqh, 18px);
+    box-shadow: 0 3px 0 #4d7a10;
+  }
+  .games a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .games a:active { transform: translateY(2px); box-shadow: 0 1px 0 #4d7a10; }
+
+  .nochan {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .nochan.show { display: flex; }
+  .nochan strong {
+    font-size: clamp(18px, 11cqh, 42px);
+    letter-spacing: .08em;
+    color: #fff;
+    text-shadow: 0 2px 0 #000, 0 0 12px #000;
+  }
+  .nochan span {
+    margin-top: 1cqh;
+    font-size: clamp(12px, 6cqh, 22px);
+    color: #f2f2f2;
+    text-shadow: 0 2px 0 #000, 0 0 10px #000;
+    font-weight: 600;
+  }
+
+  .hint {
+    margin: 8px 16px max(14px, env(safe-area-inset-bottom));
+    text-align: center;
+    color: #d7deea;
+    font-size: clamp(13px, 2.3vw, 16px);
+    max-width: 640px;
+  }
+  .hint b { color: var(--gold); font-weight: 650; }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding-top: 4px; }
+    h1 { font-size: 18px; }
+    .sub { display: none; }
+    .hint { margin-top: 2px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Block 420 TV</h1>
+    <p class="sub">Working preview for the Stoned Chiclets website.</p>
+  </header>
+
+  <div class="fit" id="fit">
+    <div class="stage" id="stage">
+      <div class="antenna" aria-hidden="true">
+        <div class="rod left"><div class="tip"></div></div>
+        <div class="rod right"><div class="tip"></div></div>
+        <div class="abase"></div>
+      </div>
+      <div class="tv">
+        <div class="cabinet">
+          <div class="side left">
+            <button class="btn" type="button" id="chUp" aria-label="Channel up">CH<br>+</button>
+            <button class="btn" type="button" id="chDown" aria-label="Channel down">CH<br>−</button>
+            <button class="btn" type="button" id="volUp" aria-label="Volume up">VOL<br>+</button>
+            <button class="btn" type="button" id="volDown" aria-label="Volume down">VOL<br>−</button>
+          </div>
+          <div class="side right">
+            <button class="btn power" type="button" id="power" aria-label="Power" aria-pressed="false">⏻</button>
+            <div class="knob-label">POWER</div>
+            <button class="btn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu">MENU</button>
+          </div>
+          <div class="screen-well">
+            <div class="screen is-off" id="screen">
+              <video id="homeVid" playsinline webkit-playsinline muted loop preload="metadata" poster="media/home_poster.jpg"></video>
+              <video id="musicVid" class="contain" playsinline webkit-playsinline muted loop preload="metadata" poster="media/music_poster.jpg"></video>
+              <canvas class="snow" id="snow" width="240" height="135" aria-hidden="true"></canvas>
+              <div class="nochan" id="nochan" aria-hidden="true">
+                <strong>NO CHANNEL</strong>
+                <span>Offline for Now</span>
+              </div>
+              <div class="gamers" id="gamers">
+                <h2>Gamers 😮🤝</h2>
+                <p>Gamers channel</p>
+                <div class="games">
+                  <a href="https://azgogofatlantis.github.io/midnight-munchie-run/" target="_blank" rel="noopener">Midnight Munchie Run</a>
+                  <a href="https://azgogofatlantis.github.io/lost-lighter-larry/" target="_blank" rel="noopener">Lost Lighter Larry</a>
+                  <a href="https://azgogofatlantis.github.io/block-420-crew-clash/" target="_blank" rel="noopener">Block 420 Crew Clash</a>
+                </div>
+              </div>
+              <div class="bug" id="bug"></div>
+              <div class="menu" id="menu" role="dialog" aria-label="Channels" aria-hidden="true">
+                <h2>CHANNELS</h2>
+                <button class="opt sel" type="button" data-ch="1"><span class="n">1</span><span>Home</span></button>
+                <button class="opt" type="button" data-ch="2"><span class="n">2</span><span>Music</span></button>
+                <button class="opt offch" type="button" data-ch="3"><span class="n">3</span><span>No Channel<small>Offline for Now</small></span></button>
+                <button class="opt" type="button" data-ch="4"><span class="n">4</span><span>Gamers 😮🤝</span></button>
+              </div>
+              <div class="vol" id="vol" aria-live="polite">
+                <div class="row"><span>VOLUME</span><span id="volNum">70</span></div>
+                <div class="track"><div class="fill" id="volFill"></div></div>
+              </div>
+              <button class="sound" type="button" id="soundBtn">🔇 Tap for sound</button>
+              <div class="scan"></div>
+              <div class="glass"></div>
+              <div class="crt"></div>
+            </div>
+          </div>
+          <div class="brand">BLOCK 420</div>
+        </div>
+        <div class="feet"><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint"><b>Off.</b> Press the red POWER button to turn the TV on.</p>
+
+  <script>
+  (function () {
+    const CHANNELS = [
+      { n: 1, name: "Home" },
+      { n: 2, name: "Music" },
+      { n: 3, name: "No Channel" },
+      { n: 4, name: "Gamers" }
+    ];
+
+    const stage = document.getElementById("stage");
+    const fit = document.getElementById("fit");
+    const screen = document.getElementById("screen");
+    const power = document.getElementById("power");
+    const menuBtn = document.getElementById("menuBtn");
+    const menu = document.getElementById("menu");
+    const homeVid = document.getElementById("homeVid");
+    const musicVid = document.getElementById("musicVid");
+    const snow = document.getElementById("snow");
+    const nochan = document.getElementById("nochan");
+    const gamers = document.getElementById("gamers");
+    const bug = document.getElementById("bug");
+    const volBox = document.getElementById("vol");
+    const volFill = document.getElementById("volFill");
+    const volNum = document.getElementById("volNum");
+    const soundBtn = document.getElementById("soundBtn");
+    const hint = document.getElementById("hint");
+    const opts = Array.from(menu.querySelectorAll(".opt"));
+
+    homeVid.src = "media/home.mp4";
+    musicVid.src = "media/music.mp4";
+
+    let on = false;
+    let channel = 1;
+    let menuOpen = false;
+    let volume = 0.7;
+    let muted = true;
+    let snowRAF = 0;
+    let volTimer = 0;
+    let bugTimer = 0;
+    let powerTimer = 0;
+
+    function layout() {
+      const designW = 720;
+      const designH = 560;
+      const padX = 12;
+      const header = document.querySelector("header").getBoundingClientRect().height;
+      const hintH = hint.getBoundingClientRect().height + 18;
+      const availW = document.documentElement.clientWidth - padX;
+      const availH = document.documentElement.clientHeight - header - hintH - 8;
+      let scale = Math.min(availW / designW, availH / designH);
+      if (!isFinite(scale) || scale <= 0) scale = 0.5;
+      scale = Math.min(scale, 1.25);
+      stage.style.transform = "scale(" + scale + ")";
+      fit.style.height = (designH * scale) + "px";
+    }
+    window.addEventListener("resize", layout);
+    window.addEventListener("orientationchange", () => setTimeout(layout, 150));
+    layout();
+
+    function pressify(el) {
+      const down = () => el.classList.add("pressed");
+      const up = () => el.classList.remove("pressed");
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
+    }
+    document.querySelectorAll("button").forEach(pressify);
+
+    function setMenu(open) {
+      menuOpen = open && on;
+      menu.classList.toggle("open", menuOpen);
+      menu.setAttribute("aria-hidden", menuOpen ? "false" : "true");
+      menuBtn.setAttribute("aria-expanded", menuOpen ? "true" : "false");
+      if (menuOpen) {
+        const sel = opts.find(o => o.classList.contains("sel"));
+        if (sel) sel.focus({ preventScroll: true });
+      }
+    }
+
+    function highlight() {
+      opts.forEach(o => o.classList.toggle("sel", Number(o.dataset.ch) === channel));
+    }
+
+    function stopSnow() {
+      if (snowRAF) cancelAnimationFrame(snowRAF);
+      snowRAF = 0;
+      snow.classList.remove("show");
+    }
+    function drawSnow() {
+      const ctx = snow.getContext("2d");
+      const img = ctx.createImageData(snow.width, snow.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      snowRAF = requestAnimationFrame(drawSnow);
+    }
+    function startSnow() {
+      snow.classList.add("show");
+      if (!snowRAF) drawSnow();
+    }
+
+    function applyAudio() {
+      const audible = on && !muted && volume > 0;
+      homeVid.muted = !(audible && channel === 1);
+      musicVid.muted = !(audible && channel === 2);
+      homeVid.volume = volume;
+      musicVid.volume = volume;
+      const showSound = on && muted && (channel === 1 || channel === 2);
+      soundBtn.classList.toggle("show", showSound && !menuOpen);
+    }
+
+    function pauseAll() {
+      homeVid.pause();
+      musicVid.pause();
+      homeVid.classList.remove("show");
+      musicVid.classList.remove("show");
+      stopSnow();
+      nochan.classList.remove("show");
+      gamers.classList.remove("show");
+    }
+
+    function showChannel(n, fromMenu) {
+      channel = n;
+      highlight();
+      pauseAll();
+      if (!on) return;
+      if (n === 1) {
+        homeVid.classList.add("show");
+        homeVid.play().catch(() => {});
+      } else if (n === 2) {
+        musicVid.classList.add("show");
+        musicVid.play().catch(() => {});
+      } else if (n === 3) {
+        startSnow();
+        nochan.classList.add("show");
+      } else if (n === 4) {
+        gamers.classList.add("show");
+      }
+      const label = n === 4 ? "4  Gamers 😮🤝" : n === 3 ? "3  No Channel" : n + "  " + CHANNELS[n - 1].name;
+      bug.textContent = label;
+      bug.classList.add("show");
+      clearTimeout(bugTimer);
+      applyAudio();
+      updateHint();
+    }
+
+    function updateHint() {
+      if (!on) {
+        hint.innerHTML = "<b>Off.</b> Press the red POWER button to turn the TV on.";
+        return;
+      }
+      const names = { 1: "Home", 2: "Music", 3: "No Channel, Offline for Now", 4: "Gamers 😮🤝" };
+      let extra = muted && (channel === 1 || channel === 2) ? " Sound starts muted. Tap for sound or VOL+." : "";
+      hint.innerHTML = "<b>Channel " + channel + " · " + names[channel] + ".</b>" + extra;
+    }
+
+    function showVolume() {
+      const pct = Math.round(volume * 100);
+      volFill.style.width = (muted ? 0 : pct) + "%";
+      volNum.textContent = muted || volume === 0 ? "MUTED" : String(pct);
+      volBox.classList.add("show");
+      clearTimeout(volTimer);
+      volTimer = setTimeout(() => volBox.classList.remove("show"), 1600);
+    }
+
+    function unmute() {
+      muted = false;
+      if (volume === 0) volume = 0.4;
+      applyAudio();
+      const vid = channel === 1 ? homeVid : channel === 2 ? musicVid : null;
+      if (vid) vid.play().catch(() => {});
+      updateHint();
+    }
+
+    function changeVolume(dir) {
+      if (!on) return;
+      if (muted) {
+        unmute();
+        if (dir < 0) volume = Math.max(0.1, volume - 0.1);
+      } else {
+        volume = Math.min(1, Math.max(0, volume + dir * 0.1));
+        if (volume === 0) muted = true;
+      }
+      applyAudio();
+      showVolume();
+    }
+
+    function turnOn() {
+      on = true;
+      channel = 1;
+      muted = true;
+      power.classList.add("on");
+      power.setAttribute("aria-pressed", "true");
+      screen.classList.remove("is-off", "powering-off");
+      screen.classList.add("is-on", "powering");
+      clearTimeout(powerTimer);
+      powerTimer = setTimeout(() => screen.classList.remove("powering"), 600);
+      showChannel(1);
+      setMenu(true);
+      applyAudio();
+      updateHint();
+    }
+
+    function turnOff() {
+      on = false;
+      setMenu(false);
+      power.classList.remove("on");
+      power.setAttribute("aria-pressed", "false");
+      screen.classList.remove("powering");
+      screen.classList.add("powering-off");
+      soundBtn.classList.remove("show");
+      bug.classList.remove("show");
+      volBox.classList.remove("show");
+      clearTimeout(powerTimer);
+      powerTimer = setTimeout(() => {
+        pauseAll();
+        screen.classList.remove("is-on", "powering-off");
+        screen.classList.add("is-off");
+      }, 420);
+      homeVid.muted = true;
+      musicVid.muted = true;
+      updateHint();
+    }
+
+    power.addEventListener("click", () => {
+      if (on) turnOff();
+      else turnOn();
+    });
+
+    menuBtn.addEventListener("click", () => {
+      if (!on) return;
+      setMenu(!menuOpen);
+      applyAudio();
+    });
+
+    opts.forEach(o => {
+      o.addEventListener("click", () => {
+        if (!on) return;
+        showChannel(Number(o.dataset.ch), true);
+        setMenu(false);
+        applyAudio();
+      });
+    });
+
+    function step(dir) {
+      if (!on) return;
+      const next = ((channel - 1 + dir + 4) % 4) + 1;
+      showChannel(next);
+      setMenu(false);
+      applyAudio();
+    }
+    document.getElementById("chUp").addEventListener("click", () => step(1));
+    document.getElementById("chDown").addEventListener("click", () => step(-1));
+    document.getElementById("volUp").addEventListener("click", () => changeVolume(1));
+    document.getElementById("volDown").addEventListener("click", () => changeVolume(-1));
+    soundBtn.addEventListener("click", () => {
+      if (!on) return;
+      unmute();
+      showVolume();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        if (e.target.closest && e.target.closest(".menu")) return;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
