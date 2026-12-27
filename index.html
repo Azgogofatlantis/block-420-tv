@@ -180,6 +180,29 @@
   video { object-fit: cover; opacity: 0; }
   video.contain { object-fit: contain; }
   video.show { opacity: 1; }
+  /* Channel 2: the video decodes off-screen; the canvas paints it sharp in the center
+     and a blurred copy of the same frame across the side gaps. */
+  video.decode-only {
+    opacity: 0 !important;
+    width: 2px;
+    height: 2px;
+    inset: auto;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  canvas.music-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #000;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  canvas.music-stage.show { opacity: 1; }
   canvas.snow { opacity: 0; image-rendering: pixelated; }
   canvas.snow.show { opacity: 1; }
 
@@ -593,7 +616,8 @@
           <div class="screen-well">
             <div class="screen is-off" id="screen">
               <video id="homeVid" playsinline webkit-playsinline muted loop preload="metadata" poster="media/home_poster.jpg"></video>
-              <video id="musicVid" class="contain" playsinline webkit-playsinline muted loop preload="metadata" poster="media/music_poster.jpg"></video>
+              <video id="musicVid" class="decode-only" playsinline webkit-playsinline muted loop preload="metadata" poster="media/music_poster.jpg"></video>
+              <canvas class="music-stage" id="musicStage" width="1280" height="720" aria-hidden="true"></canvas>
               <canvas class="snow" id="snow" width="240" height="135" aria-hidden="true"></canvas>
               <div class="nochan" id="nochan" aria-hidden="true">
                 <strong>NO CHANNEL</strong>
@@ -652,6 +676,9 @@
     const homeVid = document.getElementById("homeVid");
     const musicVid = document.getElementById("musicVid");
     const snow = document.getElementById("snow");
+    const musicStage = document.getElementById("musicStage");
+    const musicPoster = new Image();
+    musicPoster.src = "media/music_poster.jpg";
     const nochan = document.getElementById("nochan");
     const gamers = document.getElementById("gamers");
     const bug = document.getElementById("bug");
@@ -740,6 +767,68 @@
       if (!snowRAF) drawSnow();
     }
 
+    let musicRAF = 0;
+    const blurCanvas = document.createElement("canvas");
+    blurCanvas.width = 64;
+    blurCanvas.height = 36;
+
+    function musicSource() {
+      if (musicVid.readyState >= 2 && musicVid.videoWidth) return musicVid;
+      if (musicPoster.complete && musicPoster.naturalWidth) return musicPoster;
+      return null;
+    }
+
+    function drawMusic() {
+      const rect = screen.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const W = Math.max(2, Math.round(rect.width * dpr));
+      const H = Math.max(2, Math.round(rect.height * dpr));
+      if (musicStage.width !== W || musicStage.height !== H) {
+        musicStage.width = W;
+        musicStage.height = H;
+      }
+      const ctx = musicStage.getContext("2d");
+      const src = musicSource();
+      ctx.fillStyle = "#050608";
+      ctx.fillRect(0, 0, W, H);
+      if (src) {
+        const vw = src.videoWidth || src.naturalWidth;
+        const vh = src.videoHeight || src.naturalHeight;
+        // Blurred, enlarged copy of the same frame, covering the whole screen.
+        const bctx = blurCanvas.getContext("2d");
+        const bw = blurCanvas.width, bh = blurCanvas.height;
+        const cover = Math.max(bw / vw, bh / vh) * 1.08;
+        const cw = vw * cover, ch = vh * cover;
+        bctx.drawImage(src, (bw - cw) / 2, (bh - ch) / 2, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(blurCanvas, 0, 0, bw, bh, 0, 0, W, H);
+        ctx.fillStyle = "rgba(5, 6, 10, 0.22)";
+        ctx.fillRect(0, 0, W, H);
+        // Sharp vertical picture, original proportions, full height, centered.
+        const fit = Math.min(W / vw, H / vh);
+        const dw = vw * fit, dh = vh * fit;
+        const dx = (W - dw) / 2, dy = (H - dh) / 2;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = Math.round(H * 0.04);
+        ctx.drawImage(src, dx, dy, dw, dh);
+        ctx.restore();
+      }
+      if (musicStage.classList.contains("show")) musicRAF = requestAnimationFrame(drawMusic);
+      else musicRAF = 0;
+    }
+
+    function startMusicStage() {
+      musicStage.classList.add("show");
+      if (!musicRAF) drawMusic();
+    }
+    function stopMusicStage() {
+      musicStage.classList.remove("show");
+      if (musicRAF) cancelAnimationFrame(musicRAF);
+      musicRAF = 0;
+    }
+
     function applyAudio() {
       const audible = on && !muted && volume > 0;
       homeVid.muted = !(audible && channel === 1);
@@ -755,6 +844,7 @@
       musicVid.pause();
       homeVid.classList.remove("show");
       musicVid.classList.remove("show");
+      stopMusicStage();
       stopSnow();
       nochan.classList.remove("show");
       gamers.classList.remove("show");
@@ -769,7 +859,7 @@
         homeVid.classList.add("show");
         homeVid.play().catch(() => {});
       } else if (n === 2) {
-        musicVid.classList.add("show");
+        startMusicStage();
         musicVid.play().catch(() => {});
       } else if (n === 3) {
         startSnow();
