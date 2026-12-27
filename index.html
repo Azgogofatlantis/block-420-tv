@@ -579,6 +579,42 @@
   }
   .hint b { color: var(--gold); font-weight: 650; }
 
+  .flip {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 16px 0;
+    padding: 10px 16px;
+    max-width: 420px;
+    border-radius: 16px;
+    background: rgba(232, 184, 72, .12);
+    border: 1.5px solid rgba(232, 184, 72, .7);
+    color: var(--cream);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .flip.show { display: flex; }
+  .flip .ico {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--gold);
+    transform: rotate(90deg);
+  }
+  .flip b { color: var(--gold); }
+  .flip small { display: block; color: #c9d0dc; font-weight: 500; font-size: 13px; }
+  body.land-big { justify-content: center; }
+  body.land-big header, body.land-big .hint, body.land-big .flip { display: none; }
+  body.land-big .fit { margin-top: 0; }
+
   @media (max-height: 500px) and (orientation: landscape) {
     header { padding-top: 4px; }
     h1 { font-size: 18px; }
@@ -592,6 +628,11 @@
     <h1>Block 420 TV</h1>
     <p class="sub">Working preview for the Stoned Chiclets website.</p>
   </header>
+
+  <div class="flip" id="flip" role="note">
+    <span class="ico" aria-hidden="true">▭</span>
+    <span><b>Flip Sideways!</b> Turn your phone or tablet sideways for a bigger TV.<small>Optional. Portrait works too.</small></span>
+  </div>
 
   <div class="fit" id="fit">
     <div class="stage" id="stage">
@@ -702,17 +743,29 @@
     let bugTimer = 0;
     let powerTimer = 0;
 
+    const flip = document.getElementById("flip");
+    function isTouchDevice() {
+      return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(hover: none)").matches || (navigator.maxTouchPoints || 0) > 0;
+    }
     function layout() {
       const designW = 720;
       const designH = 560;
-      const padX = 12;
-      const header = document.querySelector("header").getBoundingClientRect().height;
-      const hintH = hint.getBoundingClientRect().height + 18;
-      const availW = document.documentElement.clientWidth - padX;
-      const availH = document.documentElement.clientHeight - header - hintH - 8;
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      const landscape = vw > vh;
+      const touch = isTouchDevice();
+      const big = landscape && touch && vh <= 1100;
+      document.body.classList.toggle("land-big", big);
+      flip.classList.toggle("show", !landscape && touch && vw <= 1200);
+      const padX = big ? 8 : 12;
+      const header = big ? 0 : document.querySelector("header").getBoundingClientRect().height;
+      const hintH = big ? 0 : hint.getBoundingClientRect().height + 18;
+      const flipH = (!big && flip.classList.contains("show")) ? flip.getBoundingClientRect().height + 12 : 0;
+      const availW = vw - padX;
+      const availH = vh - header - hintH - flipH - (big ? 8 : 8);
       let scale = Math.min(availW / designW, availH / designH);
       if (!isFinite(scale) || scale <= 0) scale = 0.5;
-      scale = Math.min(scale, 1.25);
+      if (!big) scale = Math.min(scale, 1.25);
       stage.style.transform = "scale(" + scale + ")";
       fit.style.height = (designH * scale) + "px";
     }
