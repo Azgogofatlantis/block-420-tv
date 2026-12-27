@@ -503,46 +503,46 @@
     inset: 0;
     z-index: 3;
     display: none;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2.2cqh;
-    padding: 4cqh 5cqw;
-    background:
-      radial-gradient(ellipse at 50% 20%, #1c2a22 0%, #07090f 70%);
+    padding: 8cqh 6cqw 6cqh;
     text-align: center;
+    pointer-events: none;
+    background: rgba(4, 10, 8, .28);
   }
   .gamers.show { display: flex; }
+  .gamers .card {
+    width: min(78%, 420px);
+    padding: 3.4cqh 4cqw 3.2cqh;
+    border-radius: 16px;
+    background: rgba(8, 16, 12, .78);
+    border: 2px solid rgba(182, 242, 58, .9);
+    box-shadow: 0 0 0 2px rgba(232, 184, 72, .55), 0 8px 22px rgba(0,0,0,.45);
+  }
   .gamers h2 {
     margin: 0;
-    font-size: clamp(14px, 8cqh, 28px);
+    font-size: clamp(18px, 11cqh, 42px);
+    letter-spacing: .12em;
+    color: var(--lime);
+    font-weight: 700;
+    text-shadow: 0 2px 0 #000, 0 0 12px #000;
+  }
+  .gamers .off {
+    margin: 1.2cqh 0 0;
+    font-size: clamp(12px, 6cqh, 22px);
+    color: #f4f7ef;
+    font-weight: 650;
+    text-shadow: 0 2px 0 #000, 0 0 10px #000;
+  }
+  .gamers .tease {
+    margin: 2.2cqh 0 0;
+    padding-top: 1.8cqh;
+    border-top: 1px solid rgba(232, 184, 72, .65);
+    font-size: clamp(11px, 5.2cqh, 20px);
     color: var(--gold);
     font-weight: 650;
+    text-shadow: 0 2px 0 #000;
   }
-  .gamers p {
-    margin: -1cqh 0 0;
-    font-size: clamp(10px, 4.2cqh, 15px);
-    color: #d5dbe4;
-  }
-  .games {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6cqh;
-    width: min(86%, 420px);
-  }
-  .games a {
-    display: block;
-    text-decoration: none;
-    color: #14200a;
-    background: linear-gradient(#d8ff78, #b6f23a 55%, #86c41c);
-    border-radius: 999px;
-    padding: 1.5cqh 3cqw;
-    font-weight: 700;
-    font-size: clamp(11px, 5cqh, 18px);
-    box-shadow: 0 3px 0 #4d7a10;
-  }
-  .games a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .games a:active { transform: translateY(2px); box-shadow: 0 1px 0 #4d7a10; }
 
   .nochan {
     position: absolute;
@@ -664,13 +664,11 @@
                 <strong>NO CHANNEL</strong>
                 <span>Offline for Now</span>
               </div>
-              <div class="gamers" id="gamers">
-                <h2>Gamers 😮🤝</h2>
-                <p>Gamers channel</p>
-                <div class="games">
-                  <a href="https://azgogofatlantis.github.io/midnight-munchie-run/" target="_blank" rel="noopener">Midnight Munchie Run</a>
-                  <a href="https://azgogofatlantis.github.io/lost-lighter-larry/" target="_blank" rel="noopener">Lost Lighter Larry</a>
-                  <a href="https://azgogofatlantis.github.io/block-420-crew-clash/" target="_blank" rel="noopener">Block 420 Crew Clash</a>
+              <div class="gamers" id="gamers" aria-hidden="true">
+                <div class="card">
+                  <h2>GAMERS</h2>
+                  <p class="off">Offline for Now</p>
+                  <p class="tease">Coming soon: the Minty Game</p>
                 </div>
               </div>
               <div class="bug" id="bug"></div>
@@ -918,6 +916,7 @@
         startSnow();
         nochan.classList.add("show");
       } else if (n === 4) {
+        startSnow();
         gamers.classList.add("show");
       }
       const label = n === 4 ? "4  Gamers 😮🤝" : n === 3 ? "3  No Channel" : n + "  " + CHANNELS[n - 1].name;
